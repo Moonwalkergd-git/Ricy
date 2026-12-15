@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ricy — study tool</title>
+<meta name="theme-color" content="#ff6b35"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍙</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <h1>🍙 Ricy <small>study tool</small></h1>
+  <nav id="views"><a href="#timer">Timer</a><a href="#stats">Stats</a></nav>
+  <nav id="modes" aria-label="Timer mode"><button data-mode="classic">Classic</button><button data-mode="reverse">Reverse</button></nav>
+  <div class="hbtns"><button id="bLay" aria-pressed="false" title="Rearrange cards">Layout</button><button id="bTheme" title="Themes (T)">Themes</button><button id="bLock" title="Locked In (L)">Locked in</button><button id="bSet" title="Settings (S)">Settings</button></div>
+</header>
+<main class="bento" id="home">
+  <section class="card timer" id="timer" data-id="timer">
+    <button id="unlock" class="ghost">Exit locked in</button>
+    <div id="phases"></div>
+    <div class="ringwrap"><svg viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="90"/><circle id="ring" cx="100" cy="100" r="90"/></svg>
+      <div class="ringtxt"><div id="time">25:00</div><div id="hint"></div></div></div>
+    <div class="ctrls"><button id="bReset" class="ghost">Reset</button><button id="bGo" class="big">Start</button><button id="bSkip" class="ghost">Skip</button></div>
+    <p id="cur" class="mute"></p>
+  </section>
+  <section class="card tasks" data-id="tasks"><h2>Tasks</h2>
+    <form id="tf"><input id="ti" placeholder="What are you working on?" maxlength="80" autocomplete="off"><button>Add</button></form>
+    <ul id="tl"></ul></section>
+  <section class="card stats" data-id="stats"><h2>Today</h2>
+    <div class="goal"><svg viewBox="0 0 80 80"><circle class="trk" cx="40" cy="40" r="34"/><circle id="gring" cx="40" cy="40" r="34"/></svg><b id="gtxt">0/8</b></div>
+    <dl><div><dt>Focus</dt><dd id="sMin">0m</dd></div><div><dt>Streak</dt><dd id="sStreak">0 days</dd></div><div><dt>Classic</dt><dd id="sC">0</dd></div><div><dt>Reverse</dt><dd id="sR">0</dd></div><div><dt>All time</dt><dd id="sAll">0h</dd></div></dl></section>
+  <section class="card chart" data-id="chart"><h2>Last 7 days</h2><div id="bars" class="bars"></div></section>
+  <section class="card sound" data-id="sound"><h2>Ambience</h2>
+    <div id="amb"></div><label>Volume <input type="range" id="avol" min="0" max="1" step=".05"></label></section>
+  <section class="card notes" data-id="notes"><h2>Scratchpad</h2><textarea id="notes" placeholder="Brain dump here. It saves itself."></textarea></section>
+  <section class="card log" data-id="log"><h2>Recent sessions</h2><ul id="hl"></ul></section>
+</main>
+<main class="bento" id="statsView" hidden>
+  <section class="card wide"><h2>Last 12 weeks</h2><div id="heat" role="img" aria-label="Daily focus heatmap"></div></section>
+  <section class="card half"><h2>When you focus</h2><div class="bars" id="hbars"></div></section>
+  <section class="card half"><h2>By task</h2><ul class="tb" id="tbars"></ul></section>
+  <section class="card wide"><h2>Totals</h2><dl id="tot"></dl></section>
+</main>
+<dialog id="dSet"><form method="dialog"><h2>Settings</h2>
+  <div class="grid">
+  <label>Focus (min)<input type="number" data-s="focus" min="1" max="180"></label>
+  <label>Short break<input type="number" data-s="short" min="1" max="60"></label>
+  <label>Long break<input type="number" data-s="long" min="1" max="90"></label>
+  <label>Long break every<input type="number" data-s="every" min="2" max="12"></label>
+  <label>Reverse max work<input type="number" data-s="maxWork" min="5" max="240"></label>
+  <label>Reverse break rule<select data-s="breakMode"><option value="ratio">Ratio</option><option value="tiers">Tiers</option></select></label>
+  <label>Work : break ratio<input type="number" data-s="ratio" min="2" max="10"></label>
+  <label>Daily goal (sessions)<input type="number" data-s="goal" min="1" max="30"></label>
+  <label>Sound volume<input type="range" data-s="vol" min="0" max=".1" step=".01" style="display:none"><input type="range" data-s="vol" min="0" max="1" step=".05"></label>
+  </div>
+  <div class="checks">
+  <label><input type="checkbox" data-s="sound"> Sounds</label>
+  <label><input type="checkbox" data-s="autoStart"> Auto-start next phase</label>
+  <label><input type="checkbox" data-s="lock"> Locked in when focusing</label>
+  <label><input type="checkbox" data-s="notify"> Desktop notifications</label>
+  </div>
+  <fieldset class="sec"><legend>Custom sounds (under 8 MB each)</legend>
+  <label>Alarm<input type="file" id="fAlarm" accept="audio/*"></label>
+  <label>Ambience loop<input type="file" id="fAmb" accept="audio/*"></label>
+  <div class="row"><button type="button" id="cAlarm" class="ghost">Clear alarm</button><button type="button" id="cAmb" class="ghost">Clear ambience</button></div></fieldset>
+  <fieldset class="sec"><legend>Cloud sync (private GitHub Gist)</legend>
+  <label>GitHub token (gist scope)<input type="password" id="gtok" autocomplete="off" placeholder="ghp_..."></label>
+  <label>Gist ID (filled after the first push)<input type="text" id="gid" autocomplete="off"></label>
+  <label class="chk"><input type="checkbox" data-s="autoSync"> Push after every session</label>
+  <div class="row"><button type="button" id="bPush" class="ghost">Push</button><button type="button" id="bPull" class="ghost">Pull and merge</button></div>
+  <p class="mute">Your data goes to a private gist in your own GitHub account. The token stays in this browser.</p></fieldset>
+  <p class="mute">Shortcuts: Space start/pause · R reset · N skip/finish · M mode · L locked in · T next theme · S settings · G stats</p>
+  <div class="row"><button type="button" id="bLayReset" class="ghost">Reset layout</button><button type="button" id="bExp" class="ghost">Export</button><button type="button" id="bImp" class="ghost">Import</button><button type="button" id="bWipe" class="ghost">Reset all</button><button class="big">Done</button></div>
+  <input type="file" id="fImp" accept="application/json" hidden>
+</form></dialog>
+<dialog id="dTheme"><form method="dialog"><h2>Themes</h2><div id="tg"></div><div class="row"><button class="big">Done</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
